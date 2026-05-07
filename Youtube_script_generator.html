@@ -1,0 +1,583 @@
+=<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ScriptMaker AI — YouTube Study Scripts</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #FF3B30;
+    --red-dark: #C0392B;
+    --red-glow: rgba(255,59,48,0.18);
+    --bg: #0a0a0a;
+    --bg2: #111111;
+    --bg3: #1a1a1a;
+    --border: rgba(255,255,255,0.08);
+    --border-hover: rgba(255,59,48,0.4);
+    --text: #f0f0f0;
+    --text-muted: #888;
+    --text-dim: #555;
+    --card-bg: #141414;
+    --radius: 14px;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── Noise overlay ── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 0; opacity: .4;
+  }
+
+  /* ── Header ── */
+  header {
+    position: sticky; top:0; z-index: 100;
+    backdrop-filter: blur(20px);
+    background: rgba(10,10,10,0.85);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    height: 64px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .logo {
+    display: flex; align-items: center; gap: 10px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800; font-size: 1.2rem; letter-spacing: -0.02em;
+    text-decoration: none; color: var(--text);
+  }
+  .logo-icon {
+    width: 32px; height: 32px; background: var(--red);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .logo-icon svg { width:18px; height:18px; fill: white; }
+  .badge {
+    font-size: 0.7rem; font-weight: 500; letter-spacing: 0.05em;
+    background: var(--red-glow); color: var(--red);
+    border: 1px solid rgba(255,59,48,0.3);
+    padding: 3px 10px; border-radius: 100px;
+  }
+
+  /* ── Hero ── */
+  .hero {
+    position: relative; z-index: 1;
+    text-align: center;
+    padding: 6rem 2rem 3rem;
+    overflow: hidden;
+  }
+  .hero-glow {
+    position: absolute; top: -100px; left: 50%; transform: translateX(-50%);
+    width: 600px; height: 400px;
+    background: radial-gradient(ellipse, rgba(255,59,48,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2.4rem, 6vw, 4.5rem);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    margin-bottom: 1.2rem;
+  }
+  .hero h1 span { color: var(--red); }
+  .hero p {
+    color: var(--text-muted);
+    font-size: 1.1rem; font-weight: 300;
+    max-width: 520px; margin: 0 auto 2.5rem;
+    line-height: 1.7;
+  }
+
+  /* ── Main card ── */
+  .main-card {
+    position: relative; z-index: 1;
+    max-width: 760px; margin: 0 auto;
+    padding: 0 1.5rem 4rem;
+  }
+
+  .generator-box {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.03), 0 40px 80px rgba(0,0,0,0.5);
+    transition: border-color 0.3s;
+  }
+  .generator-box:focus-within { border-color: rgba(255,59,48,0.3); }
+
+  /* tabs */
+  .tabs {
+    display: flex;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg2);
+  }
+  .tab {
+    flex: 1; padding: 14px 0; text-align: center;
+    font-size: 0.85rem; font-weight: 500;
+    color: var(--text-dim); cursor: pointer;
+    border: none; background: transparent;
+    transition: all 0.2s; letter-spacing: 0.03em;
+    position: relative;
+  }
+  .tab.active { color: var(--text); }
+  .tab.active::after {
+    content: '';
+    position: absolute; bottom: -1px; left: 20%; right: 20%; height: 2px;
+    background: var(--red); border-radius: 2px 2px 0 0;
+  }
+  .tab:hover:not(.active) { color: var(--text-muted); }
+
+  /* form */
+  .form-body { padding: 1.8rem; }
+  .field { margin-bottom: 1.2rem; }
+  label {
+    display: block;
+    font-size: 0.8rem; font-weight: 500;
+    color: var(--text-muted); letter-spacing: 0.05em; text-transform: uppercase;
+    margin-bottom: 0.5rem;
+  }
+  input[type="text"], textarea, select {
+    width: 100%;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem; font-weight: 300;
+    padding: 0.85rem 1rem;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+    resize: none;
+  }
+  input[type="text"]:focus, textarea:focus, select:focus {
+    border-color: rgba(255,59,48,0.5);
+    box-shadow: 0 0 0 3px rgba(255,59,48,0.08);
+  }
+  select option { background: #1a1a1a; }
+  textarea { min-height: 90px; }
+
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  @media(max-width:520px){ .row { grid-template-columns:1fr; } }
+
+  /* pill selectors */
+  .pill-row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .pill {
+    padding: 6px 14px; border-radius: 100px;
+    border: 1px solid var(--border);
+    background: var(--bg3);
+    font-size: 0.82rem; font-weight: 400;
+    color: var(--text-muted); cursor: pointer;
+    transition: all 0.15s;
+    user-select: none;
+  }
+  .pill:hover { border-color: var(--border-hover); color: var(--text); }
+  .pill.active {
+    background: var(--red-glow);
+    border-color: rgba(255,59,48,0.5);
+    color: var(--red);
+  }
+
+  /* generate button */
+  .gen-btn {
+    width: 100%; padding: 1rem;
+    background: var(--red);
+    border: none; border-radius: 12px;
+    color: white;
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem; font-weight: 700; letter-spacing: 0.02em;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    margin-top: 1.5rem;
+  }
+  .gen-btn:hover { background: var(--red-dark); transform: translateY(-1px); box-shadow: 0 8px 24px rgba(255,59,48,0.3); }
+  .gen-btn:active { transform: translateY(0); }
+  .gen-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+  .gen-btn svg { width:18px; height:18px; fill:white; }
+
+  /* ── Output panel ── */
+  #output-section {
+    display: none;
+    margin-top: 1.5rem;
+  }
+  .output-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1rem 1.4rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg2);
+  }
+  .output-header span {
+    font-size: 0.8rem; font-weight: 500;
+    color: var(--text-muted); letter-spacing: 0.05em; text-transform: uppercase;
+  }
+  .output-actions { display: flex; gap: 0.5rem; }
+  .icon-btn {
+    padding: 6px 12px; border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg3);
+    color: var(--text-muted); font-size: 0.8rem;
+    cursor: pointer; transition: all 0.2s;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .icon-btn:hover { border-color: var(--border-hover); color: var(--text); }
+  .icon-btn svg { width:14px; height:14px; fill:currentColor; }
+
+  #script-output {
+    padding: 1.6rem;
+    font-size: 0.95rem; line-height: 1.85;
+    color: var(--text);
+    white-space: pre-wrap;
+    max-height: 560px;
+    overflow-y: auto;
+  }
+  #script-output::-webkit-scrollbar { width: 4px; }
+  #script-output::-webkit-scrollbar-track { background: transparent; }
+  #script-output::-webkit-scrollbar-thumb { background: var(--bg3); border-radius: 2px; }
+
+  /* typing cursor */
+  .cursor {
+    display: inline-block;
+    width: 2px; height: 1em;
+    background: var(--red);
+    margin-left: 2px;
+    vertical-align: middle;
+    animation: blink 0.8s step-end infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* loader */
+  .loader-wrap {
+    padding: 3rem; text-align: center;
+    color: var(--text-muted); font-size: 0.9rem;
+  }
+  .spinner {
+    width: 36px; height: 36px; margin: 0 auto 1rem;
+    border: 2px solid var(--border);
+    border-top-color: var(--red);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── History panel ── */
+  #history-panel { display:none; padding: 1.2rem; }
+  .hist-empty { text-align:center; padding: 2.5rem; color: var(--text-dim); font-size:0.9rem; }
+  .hist-item {
+    padding: 0.9rem 1rem; margin-bottom: 0.5rem;
+    background: var(--bg3); border-radius: 10px;
+    border: 1px solid var(--border);
+    cursor: pointer; transition: border-color 0.2s;
+  }
+  .hist-item:hover { border-color: var(--border-hover); }
+  .hist-topic { font-weight: 500; font-size: 0.9rem; margin-bottom: 3px; }
+  .hist-meta { font-size: 0.78rem; color: var(--text-dim); }
+
+  /* ── Footer ── */
+  footer {
+    position: relative; z-index: 1;
+    text-align: center;
+    padding: 2rem;
+    color: var(--text-dim);
+    font-size: 0.8rem;
+    border-top: 1px solid var(--border);
+  }
+  footer a { color: var(--red); text-decoration: none; }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="logo" href="#">
+    <div class="logo-icon">
+      <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg>
+    </div>
+    ScriptMaker AI
+  </a>
+  <span class="badge">✦ Powered by Claude</span>
+</header>
+
+<div class="hero">
+  <div class="hero-glow"></div>
+  <h1>YouTube Study Scripts<br><span>Generate karo second mein</span></h1>
+  <p>Apna topic daalo — AI automatically ek complete, engaging study script tayar karega aapke channel ke liye.</p>
+</div>
+
+<div class="main-card">
+  <div class="generator-box">
+
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('generate',this)">✦ Generate</button>
+      <button class="tab" onclick="switchTab('history',this)">◈ History</button>
+    </div>
+
+    <!-- GENERATE TAB -->
+    <div id="tab-generate">
+      <div class="form-body">
+
+        <div class="field">
+          <label>Topic / Subject</label>
+          <input type="text" id="topic" placeholder="e.g. Photosynthesis, World War 2, Pythagoras theorem..." />
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label>Video Length</label>
+            <select id="length">
+              <option value="short">Short (3–5 min)</option>
+              <option value="medium" selected>Medium (8–10 min)</option>
+              <option value="long">Long (15–20 min)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Target Audience</label>
+            <select id="audience">
+              <option value="kids">Kids (8–12)</option>
+              <option value="students" selected>Students (13–18)</option>
+              <option value="college">College</option>
+              <option value="adults">Adults</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Script Style</label>
+          <div class="pill-row" id="style-pills">
+            <div class="pill" onclick="selectPill(this,'style')">Simple & Easy</div>
+            <div class="pill active" onclick="selectPill(this,'style')">Detailed & Structured</div>
+            <div class="pill" onclick="selectPill(this,'style')">Funny & Engaging</div>
+            <div class="pill" onclick="selectPill(this,'style')">Story-based</div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Language</label>
+          <div class="pill-row" id="lang-pills">
+            <div class="pill active" onclick="selectPill(this,'lang')">English</div>
+            <div class="pill" onclick="selectPill(this,'lang')">Urdu</div>
+            <div class="pill" onclick="selectPill(this,'lang')">Hinglish</div>
+            <div class="pill" onclick="selectPill(this,'lang')">Hindi</div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Extra Instructions (optional)</label>
+          <textarea id="extra" placeholder="e.g. include a quiz at the end, add fun facts, start with a hook..."></textarea>
+        </div>
+
+        <button class="gen-btn" id="gen-btn" onclick="generateScript()">
+          <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg>
+          Script Generate Karo
+        </button>
+      </div>
+
+      <!-- OUTPUT -->
+      <div id="output-section">
+        <div class="output-header">
+          <span>Generated Script</span>
+          <div class="output-actions">
+            <button class="icon-btn" onclick="copyScript()">
+              <svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+              Copy
+            </button>
+            <button class="icon-btn" onclick="downloadScript()">
+              <svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zm-8 2V5h2v6h1.17L12 13.17 9.83 11H11zm-6 7h14v2H5v-2z"/></svg>
+              Download
+            </button>
+          </div>
+        </div>
+        <div id="script-output"></div>
+      </div>
+    </div>
+
+    <!-- HISTORY TAB -->
+    <div id="tab-history" style="display:none">
+      <div id="history-panel">
+        <div id="history-list"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<footer>
+  Built with ♥ using <a href="https://anthropic.com" target="_blank">Claude AI</a> — ScriptMaker AI
+</footer>
+
+<script>
+const API_URL = "https://api.anthropic.com/v1/messages";
+
+let selectedStyle = "Detailed & Structured";
+let selectedLang = "English";
+let history = JSON.parse(localStorage.getItem("sm_history") || "[]");
+let currentScript = "";
+
+function selectPill(el, group) {
+  const parent = document.getElementById(group + "-pills");
+  parent.querySelectorAll(".pill").forEach(p => p.classList.remove("active"));
+  el.classList.add("active");
+  if (group === "style") selectedStyle = el.textContent.trim();
+  if (group === "lang") selectedLang = el.textContent.trim();
+}
+
+function switchTab(name, btn) {
+  document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+  btn.classList.add("active");
+  document.getElementById("tab-generate").style.display = name === "generate" ? "block" : "none";
+  document.getElementById("tab-history").style.display = name === "history" ? "block" : "none";
+  if (name === "history") renderHistory();
+}
+
+function renderHistory() {
+  const list = document.getElementById("history-list");
+  if (history.length === 0) {
+    list.innerHTML = '<div class="hist-empty">Abhi tak koi script generate nahi hui.</div>';
+    return;
+  }
+  list.innerHTML = history.slice().reverse().map((h, i) => `
+    <div class="hist-item" onclick="loadHistory(${history.length-1-i})">
+      <div class="hist-topic">${h.topic}</div>
+      <div class="hist-meta">${h.style} · ${h.lang} · ${h.date}</div>
+    </div>
+  `).join("");
+}
+
+function loadHistory(idx) {
+  const h = history[idx];
+  document.getElementById("topic").value = h.topic;
+  document.getElementById("script-output").textContent = h.script;
+  document.getElementById("output-section").style.display = "block";
+  currentScript = h.script;
+  switchTab("generate", document.querySelectorAll(".tab")[0]);
+}
+
+async function generateScript() {
+  const topic = document.getElementById("topic").value.trim();
+  if (!topic) { alert("Pehle topic likhein!"); return; }
+
+  const length = document.getElementById("length").value;
+  const audience = document.getElementById("audience").value;
+  const extra = document.getElementById("extra").value.trim();
+
+  const lengthMap = { short:"3-5 minute", medium:"8-10 minute", long:"15-20 minute" };
+  const audMap = { kids:"8-12 saal ke bachon", students:"13-18 saal ke students", college:"college students", adults:"adults" };
+
+  const prompt = `Tum ek expert YouTube study content creator ho. Neeche diye gaye requirements ke mutabiq ek complete YouTube video script likhna hai.
+
+**Topic:** ${topic}
+**Video Length:** ${lengthMap[length]}
+**Target Audience:** ${audMap[audience]}
+**Script Style:** ${selectedStyle}
+**Language:** ${selectedLang}
+${extra ? `**Extra Instructions:** ${extra}` : ""}
+
+Script ka format:
+1. 🎬 HOOK (compelling opening 15 seconds)
+2. 📋 INTRO (topic intro + what viewers will learn)
+3. 📚 MAIN CONTENT (multiple sections with clear headings)
+4. 🧪 EXAMPLES / ANALOGIES (relatable examples)
+5. 📝 QUICK RECAP
+6. 🎯 OUTRO + CTA (subscribe, like, comment prompt)
+
+Script natural bolchaal ki tarah likhna, engaging aur educational ho. Timestamps bhi include karna. Bilkul complete script likhna.`;
+
+  const btn = document.getElementById("gen-btn");
+  btn.disabled = true;
+  btn.innerHTML = `<div class="spinner" style="width:20px;height:20px;margin:0;border-width:2px"></div> Generating...`;
+
+  const outputSection = document.getElementById("output-section");
+  const outputEl = document.getElementById("script-output");
+  outputSection.style.display = "block";
+  outputEl.innerHTML = '<div class="loader-wrap"><div class="spinner"></div>Script tayar ho rahi hai...</div>';
+
+  try {
+    const res = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 2500,
+        stream: true,
+        messages: [{ role: "user", content: prompt }]
+      })
+    });
+
+    if (!res.ok) throw new Error("API error: " + res.status);
+
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let fullText = "";
+    outputEl.textContent = "";
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      const chunk = decoder.decode(value);
+      const lines = chunk.split("\n");
+      for (const line of lines) {
+        if (line.startsWith("data: ")) {
+          const data = line.slice(6).trim();
+          if (data === "[DONE]") continue;
+          try {
+            const json = JSON.parse(data);
+            if (json.type === "content_block_delta" && json.delta?.text) {
+              fullText += json.delta.text;
+              outputEl.textContent = fullText;
+              outputEl.scrollTop = outputEl.scrollHeight;
+            }
+          } catch {}
+        }
+      }
+    }
+
+    currentScript = fullText;
+
+    // save to history
+    const entry = {
+      topic, style: selectedStyle, lang: selectedLang,
+      date: new Date().toLocaleDateString("en-PK", {day:"numeric",month:"short",year:"numeric"}),
+      script: fullText
+    };
+    history.push(entry);
+    if (history.length > 20) history.shift();
+    localStorage.setItem("sm_history", JSON.stringify(history));
+
+  } catch (err) {
+    outputEl.innerHTML = `<div style="color:#ff6b6b;padding:1rem">Error: ${err.message}<br><br>Note: API key required. Claude.ai mein use karne par automatically kaam karta hai.</div>`;
+  }
+
+  btn.disabled = false;
+  btn.innerHTML = `<svg viewBox="0 0 24 24" style="width:18px;height:18px;fill:white"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg> Script Generate Karo`;
+}
+
+function copyScript() {
+  if (!currentScript) return;
+  navigator.clipboard.writeText(currentScript).then(() => {
+    const btn = event.currentTarget;
+    const orig = btn.innerHTML;
+    btn.innerHTML = `<svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg> Copied!`;
+    btn.style.color = "#4ade80";
+    setTimeout(() => { btn.innerHTML = orig; btn.style.color = ""; }, 2000);
+  });
+}
+
+function downloadScript() {
+  if (!currentScript) return;
+  const topic = document.getElementById("topic").value || "script";
+  const blob = new Blob([currentScript], { type: "text/plain;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = topic.replace(/\s+/g,"_").toLowerCase() + "_script.txt";
+  a.click();
+}
+</script>
+</body>
+</html>=
